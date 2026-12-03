@@ -11,7 +11,26 @@
 - Екип:
 - Участници:
 - Учебна година: 2026/2027
-- Хранилище:
+- Хранилище: https://github.com/BogiPlay/school_library
+
+## Технологии и архитектура
+
+- **Език и платформа:** C# / .NET 8
+- **Интерфейс:** Windows Forms (настолно приложение за Windows)
+- **Данни:** локален JSON файл зад интерфейси на хранилища
+- **Архитектура:** слоеста – `Domain` → `Application` → `Infrastructure` / `UserInterface`
+- **Тестове:** xUnit
+
+Схеми и отговорности на компонентите: [`docs/05_architecture_and_data.md`](docs/05_architecture_and_data.md).
+
+## Стартиране на приложението (скелет)
+
+1. Инсталирайте Visual Studio 2022 с „.NET desktop development“ или .NET 8 SDK.
+2. Отворете `SchoolLibrary.sln`.
+3. Стартирайте проекта `SchoolLibrary.UserInterface` (F5).
+4. Тестове: Test Explorer или `dotnet test` от корена на хранилището.
+
+На този етап се отваря главният прозорец с навигацията; функционалността се добавя в следващите спринтове.
 
 ## Преглед на прототипа
 
@@ -27,6 +46,7 @@
 - [x] Анализ – Спринт 1
 - [x] Изисквания – Спринт 2
 - [x] Проектиране и прототип – Спринт 3
+- [x] Архитектура и организация на проекта – Спринт 4
 - [ ] Реализация
 - [ ] Тестване с реални потребители
 - [ ] Документация на готовото приложение
@@ -35,12 +55,17 @@
 ## Структура
 
 - `docs` – анализ, изисквания, user stories, use cases и проектни решения
-- `project-management` – backlog, задачи и итерации
+- `project-management` – backlog, спринтове, итерации, роли и правила за работа с Git
 - `prototype` – интерактивен HTML прототип
-- `src` – бъдещ програмен код
-- `tests` – тестови планове и протокол за използваемост
+- `SchoolLibrary.sln` – решение за Visual Studio
+- `src` – програмен код (Domain, Application, Infrastructure, UserInterface)
+- `tests` – тестови планове, протокол за използваемост и проектът `SchoolLibrary.Tests`
 - `user-docs` – ръководство за потребителя
 - `presentation` – материали за защита
+
+## Работа в екип
+
+Работим с feature клонове и Pull Request-и към `main`. Правилата са в [`project-management/git_workflow.md`](project-management/git_workflow.md), а задачите – в [`project-management/backlog.md`](project-management/backlog.md).
 
 ## Важно
 

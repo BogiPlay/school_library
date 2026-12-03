@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>SchoolLibrary.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolLibrary.Domain\SchoolLibrary.Domain.csproj" />
+    <ProjectReference Include="..\SchoolLibrary.Application\SchoolLibrary.Application.csproj" />
+  </ItemGroup>
+
+</Project>

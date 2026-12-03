@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Позволява компилиране и на не-Windows машина (напр. CI); стартиране – само под Windows -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>SchoolLibrary.UserInterface</RootNamespace>
+    <AssemblyName>SchoolLibrary</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolLibrary.Application\SchoolLibrary.Application.csproj" />
+    <ProjectReference Include="..\SchoolLibrary.Infrastructure\SchoolLibrary.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

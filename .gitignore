@@ -1,9 +1,42 @@
+# --- .NET / Visual Studio ---
 bin/
 obj/
 .vs/
-.idea/
 *.user
 *.suo
+*.userprefs
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+TestResults/
+*.trx
+*.coverage
+*.nupkg
+packages/
+.nuget/
+
+# --- Други редактори ---
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Операционна система ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Данни на приложението ---
+# Реалните данни съдържат лична информация за читателите – не се качват в Git.
+data/
 *.db
+*.sqlite
+library.json
 *.log
 
+# --- Тайни ---
+.env
+appsettings.*.local.json
