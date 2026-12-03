@@ -27,9 +27,43 @@ jobs:
       - name: Test
         run: dotnet test SchoolLibrary.sln --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --logger "console;verbosity=normal"
 
+      # Отделно изпълнение по нива – за точния брой тестове във всяко ниво (tests/test_plan.md).
+      - name: Test by category
+        shell: pwsh
+        run: |
+          foreach ($category in 'Component', 'Integration', 'System', 'Regression') {
+            dotnet test SchoolLibrary.sln --no-build --configuration Release --filter "Category=$category" --logger "trx;LogFileName=$category.trx"
+          }
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: '**/TestResults/*.trx'
+
+      # Брой тестове и имената на неуспешните като анотации – виждат се в GitHub без изтегляне на логовете.
+      - name: Summarize test results
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem -Recurse -Filter *.trx) {
+            [xml]$trx = Get-Content $file.FullName
+            $c = $trx.TestRun.ResultSummary.Counters
+            Write-Output "::notice title=Test results ($($file.BaseName))::Total $($c.total), passed $($c.passed), failed $($c.failed)"
+            foreach ($r in $trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' }) {
+              $msg = ($r.Output.ErrorInfo.Message -replace "`r?`n", ' ')
+              if ($msg.Length -gt 300) { $msg = $msg.Substring(0, 300) }
+              Write-Output "::error title=Failed $($r.testName)::$msg"
+            }
+          }
+
+      # Готова за пускане програма (Windows x64, изисква .NET 8 Desktop Runtime).
+      - name: Publish application
+        run: dotnet publish src/SchoolLibrary.UserInterface/SchoolLibrary.UserInterface.csproj --configuration Release --runtime win-x64 --self-contained false --output publish
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolLibrary-build-${{ github.run_number }}
+          path: publish/

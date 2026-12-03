@@ -24,8 +24,7 @@
 flowchart TB
     subgraph UI["SchoolLibrary.UserInterface (Windows Forms)"]
         MF[MainForm<br/>навигация]
-        VIEWS[CatalogView · ReadersView<br/>LoansView · ReportsView · LoginForm]
-        AS[AppServices<br/>composition root]
+        VIEWS[HomeView · CatalogView · ReadersView<br/>LoansView · диалози]
     end
 
     subgraph APP["SchoolLibrary.Application (бизнес логика)"]
@@ -37,17 +36,24 @@ flowchart TB
     end
 
     subgraph DOM["SchoolLibrary.Domain (модел)"]
-        ENT[Book · BookCopy · Reader · Loan · SystemUser<br/>LibraryRules]
+        ENT[Book · BookCopy · Reader · Loan · SystemUser<br/>LibraryRules · IdentifierKey]
     end
 
-    subgraph INF["SchoolLibrary.Infrastructure (хранилище)"]
+    subgraph INF["SchoolLibrary.Infrastructure (хранилище и интеграция)"]
+        AS[LibraryApp<br/>composition root]
         REPOS[BookRepository · BookCopyRepository<br/>ReaderRepository · LoanRepository · UserRepository]
-        STORE[JsonDataStore]
+        STORE[JsonDataStore<br/>резервно копие · цялост]
+        LOCK[DataFileLock<br/>един прозорец]
         CLK[SystemClock]
     end
 
-    FILE[(data/library.json)]
+    TESTS[[SchoolLibrary.Tests<br/>Component · Integration · System · Regression]]
+    FILE[(library.json<br/>+ .bak · .lock)]
 
+    MF --> AS
+    TESTS --> AS
+    AS -.заключва.-> LOCK
+    LOCK --- FILE
     MF --> VIEWS
     VIEWS --> LS & CS & RS & AUTH
     AS -.създава.-> LS & CS & RS & AUTH & REPOS & STORE
@@ -60,7 +66,7 @@ flowchart TB
     REPOS --> ENT
 ```
 
-**Посока на зависимостите:** `UserInterface → Application → Domain` и `Infrastructure → Application, Domain`. Application дефинира интерфейсите на хранилищата, а Infrastructure ги реализира (dependency inversion). Само `AppServices` в UI знае за конкретните класове от Infrastructure.
+**Посока на зависимостите:** `UserInterface → Application → Domain` и `Infrastructure → Application, Domain`. Application дефинира интерфейсите на хранилищата, а Infrastructure ги реализира (dependency inversion). Само `LibraryApp` (Infrastructure) свързва конкретните класове. Програмата и системните тестове използват един и същ `LibraryApp`, така че тестовете проверяват точно интеграцията, с която работи библиотекарят (Спринт 8).
 
 ## 3. Основни компоненти и отговорности
 
@@ -80,7 +86,9 @@ flowchart TB
 | `…Repository` | Infrastructure | Реализация на интерфейсите върху заредените данни. | `JsonDataStore` |
 | `SystemClock` | Infrastructure | Реалната текуща дата. | – |
 | `MainForm`, `CatalogView`, `ReadersView`, диалози | UserInterface | Показване на данни и приемане на действия. Не съдържат бизнес правила и не четат файла директно. | услугите от Application |
-| `AppServices` | UserInterface | Създава и свързва всички обекти при стартиране. | всички проекти |
+| `LibraryApp` | Infrastructure | Интеграция: създава и свързва модулите „Книги“, „Читатели“ и „Заемания“ върху общо хранилище; заключва файла с данни. Използва се от програмата и от тестовете. | всички проекти без UI |
+| `DataFileLock` | Infrastructure | Само един прозорец на програмата върху файла с данни (DEF-01). | файлова система |
+| `IdentifierKey` | Domain | Сравнение на инвентарни номера и карти без значение от главни/малки букви и от кирилица/латиница с еднакъв вид (DEF-03). | – |
 
 ## 4. Модел на обектите и връзки
 
@@ -209,6 +217,7 @@ sequenceDiagram
 - При зареждане `LibraryDataValidator` проверява целостта: уникални Id, инвентарни номера и карти, съществуващи връзки, най-много едно активно заемане на екземпляр, възможни дати.
 - Повреден или нецялостен файл не срива програмата. Тя предлага възстановяване от `.bak`, а повреденият файл се преименува на `library.json.damaged-<дата>`. Програмата никога не започва с празни данни върху повреден файл, за да не го презапише.
 - Просрочието не се записва – изчислява се при всяко показване спрямо днешната дата.
+- Докато програмата е отворена, файлът `library.json.lock` е заключен. Втори прозорец върху същите данни не се отваря (DEF-01).
 - Файлът с реални данни **не** се качва в Git (`.gitignore`), защото съдържа лични данни на ученици.
 - Ако по-късно се премине към SQLite, се сменя само проектът Infrastructure.
 

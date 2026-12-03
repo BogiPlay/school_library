@@ -196,7 +196,7 @@ public class CatalogView : UserControl
         using var form = new AddCopyForm(_catalog, bookId, title, author);
         if (form.ShowDialog(this) == DialogResult.OK)
         {
-            Reload(SelectedCopy?.Item.BookCopyId);
+            Reload(form.CreatedCopyId);
             Ui.ShowInfo(this, form.SuccessMessage);
         }
     }

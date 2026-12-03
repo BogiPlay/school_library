@@ -9,6 +9,7 @@ namespace SchoolLibrary.Tests;
 /// Заемане и връщане – UC-01, UC-02, FR-05 – FR-09, BR-01 – BR-10.
 /// Датата в тестовете е 03.12.2026 (<see cref="TestLibrary"/>).
 /// </summary>
+[Trait(TestCategory.Name, TestCategory.Integration)]
 public class LibraryServiceTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 3);

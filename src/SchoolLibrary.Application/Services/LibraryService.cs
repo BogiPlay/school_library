@@ -355,10 +355,11 @@ public class LibraryService
             return loans;
         }
 
+        var queryKey = IdentifierKey.For(query);
         return loans.Where(l =>
             l.ReaderName.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || l.ReaderCardNumber.Contains(query, StringComparison.OrdinalIgnoreCase)
             || l.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-            || l.InventoryNumber.Contains(query, StringComparison.OrdinalIgnoreCase));
+            || IdentifierKey.For(l.ReaderCardNumber).Contains(queryKey, StringComparison.Ordinal)
+            || IdentifierKey.For(l.InventoryNumber).Contains(queryKey, StringComparison.Ordinal));
     }
 }

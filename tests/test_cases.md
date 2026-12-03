@@ -119,6 +119,30 @@
 | TC-48 | NFR-02, FR-11 | Невъзможен запис → съобщение, нищо не е добавено, няма временен файл | `SaveChanges_WhenFileCannotBeWritten_…`, `SaveError_IsReportedAsMessage_AndNothingIsAdded` | Автоматизиран |
 | TC-49 | NFR-01 | 1000 екземпляра се записват и зареждат | `SaveAndLoad_1000Copies_RoundTrip` | Автоматизиран |
 
+## Системни сценарии (Спринт 8)
+
+Подробно описание: `test_plan.md`, т. 4. Резултати: `test_results.md`.
+
+| ID | Сценарий | Автоматизиран тест | Статус |
+|---|---|---|---|
+| ST-01 | Основен сценарий от начало до край | `ST01_MainScenario_FromEmptyLibraryToReturn` | Минава |
+| ST-02 | Просрочие и блокиране | `ST02_OverdueScenario` | Минава |
+| ST-03 | Лимит от 3 книги | `ST03_LoanLimitScenario` | Минава |
+| ST-04 | Жизнен цикъл на екземпляр | `ST04_CopyLifecycleScenario` | Минава |
+| ST-05 | Жизнен цикъл на читател | `ST05_ReaderLifecycleScenario` | Минава |
+| ST-06 | Повреден файл и възстановяване | `ST06_CorruptedDataFileScenario` | Минава |
+| ST-07 | Без двойно заемане след рестартиране | `ST07_NoDoubleLoanAcrossRestarts` | Минава |
+| ST-08 | Натоварен срок – 90 дни операции | `ST08_BusyTermScenario_ReportsStayConsistent` | Минава |
+
+## Регресионни тестове за дефекти (Спринт 8)
+
+| Дефект | Автоматизирани тестове | Преди поправката | След поправката |
+|---|---|---|---|
+| DEF-01 | `DEF01_SecondInstance_CannotOpenSameDataFile`, `DEF01_AfterClosing_DataFileCanBeOpenedAgain` | ✗ | ✔ |
+| DEF-02 | `DEF02_SameBookAddedTwice_IsRejected_WithHintToAddCopy`, `DEF02_DifferentEdition_IsStillAllowed` | ✗ | ✔ |
+| DEF-03 | `DEF03_LookAlikeCyrillicInventoryNumber_IsDuplicate`, `DEF03_SearchWithCyrillicLookAlike_FindsLatinInventoryNumber` | ✗ | ✔ |
+| DEF-04 | `DEF04_DeactivatingReaderWithBooks_WarnsAboutBooksToReturn`, `DEF04_DeactivatingReaderWithoutBooks_HasNoWarning` | ✗ | ✔ |
+
 ## Ръчни тестове на екраните
 
 | ID | Свързано изискване | Стъпки | Очакван резултат | Действителен резултат | Статус |
@@ -135,3 +159,6 @@
 | TC-M10 | FR-08 | Заемете книга, сменете датата на компютъра с 20 дни напред, стартирайте програмата | „Начало“ показва 1 просрочено заемане в червено; в каталога екземплярът е „Просрочен“ | [Попълнете] | [Попълнете] |
 | TC-M11 | NFR-02 | Затворете програмата, повредете `library.json` (изтрийте половината текст), стартирайте | Предложение за възстановяване от резервното копие; след „Да“ – данните са налични, повреденият файл е запазен | [Попълнете] | [Попълнете] |
 | TC-M12 | FR-12 | Заемете и върнете книга, затворете и отворете програмата | Историята и статусите са запазени | [Попълнете] | [Попълнете] |
+| TC-M13 | DEF-06 | Каталог → изберете екземпляр → „Добави екземпляр“ → INV-0099 → „Запази“ | Новият екземпляр INV-0099 е избран в таблицата | [Попълнете] | [Попълнете] |
+| TC-M14 | DEF-01 | Стартирайте програмата два пъти | Вторият път се показва „Програмата вече е отворена…“ и не се отваря втори прозорец | [Попълнете] | [Попълнете] |
+| TC-M15 | – | Отворете програмата | Заглавието на прозореца е „Училищна библиотека 1.0.0-rc1“ | [Попълнете] | [Попълнете] |

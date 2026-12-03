@@ -1,3 +1,5 @@
+using System.Reflection;
+using SchoolLibrary.Infrastructure;
 using SchoolLibrary.UserInterface.Views;
 
 namespace SchoolLibrary.UserInterface.Forms;
@@ -11,18 +13,18 @@ public class MainForm : Form
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(24) };
     private readonly List<Button> _navigationButtons = new();
 
-    public MainForm(AppServices services)
+    public MainForm(LibraryApp app)
     {
-        Text = "Училищна библиотека";
+        Text = $"Училищна библиотека {AppVersion}";
         MinimumSize = new Size(1000, 640);
         StartPosition = FormStartPosition.CenterScreen;
 
         var sections = new (string Title, Func<Control> CreateView)[]
         {
-            ("Начало", () => new HomeView(services.Library)),
-            ("Каталог", () => new CatalogView(services.Catalog)),
-            ("Читатели", () => new ReadersView(services.Readers, services.Library)),
-            ("Заемания", () => new LoansView(services.Library, services.Catalog, services.Readers)),
+            ("Начало", () => new HomeView(app.Library)),
+            ("Каталог", () => new CatalogView(app.Catalog)),
+            ("Читатели", () => new ReadersView(app.Readers, app.Library)),
+            ("Заемания", () => new LoansView(app.Library, app.Catalog, app.Readers)),
             ("Справки", () => Placeholder("Справки", "Подробни списъци и експорт на справки (PB-11, PB-19).")),
         };
 
@@ -70,6 +72,10 @@ public class MainForm : Form
         view.Dock = DockStyle.Fill;
         _content.Controls.Add(view);
     }
+
+    /// <summary>Версията от Directory.Build.props, напр. „1.0.0-rc1“ (без хеша на commit-а).</summary>
+    private static string AppVersion =>
+        typeof(MainForm).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? string.Empty;
 
     private static Control Placeholder(string title, string description) => new Label
     {

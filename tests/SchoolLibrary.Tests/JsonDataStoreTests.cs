@@ -7,6 +7,7 @@ using Xunit;
 namespace SchoolLibrary.Tests;
 
 /// <summary>Съхранение на данните – FR-12, NFR-02, NFR-03.</summary>
+[Trait(TestCategory.Name, TestCategory.Component)]
 public class JsonDataStoreTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "SchoolLibraryTests", Guid.NewGuid().ToString("N"));

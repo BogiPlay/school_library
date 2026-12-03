@@ -1,6 +1,10 @@
 <Project>
   <!-- Общи настройки за всички проекти в решението -->
   <PropertyGroup>
+    <!-- Версия на приложението. rc = release candidate (кандидат за издаване). -->
+    <Version>1.0.0-rc1</Version>
+    <Product>Училищна библиотека</Product>
+    <Authors>Богдан Володин, Васил Димитров</Authors>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

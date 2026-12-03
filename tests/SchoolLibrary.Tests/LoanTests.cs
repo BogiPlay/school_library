@@ -4,6 +4,7 @@ using Xunit;
 namespace SchoolLibrary.Tests;
 
 /// <summary>Първи тестове – проверяват правило BR-08 за просрочване.</summary>
+[Trait(TestCategory.Name, TestCategory.Component)]
 public class LoanTests
 {
     private static Loan CreateLoan(DateOnly? returnDate = null) => new()

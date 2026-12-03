@@ -52,6 +52,15 @@ public class CatalogService
             return OperationResult<BookCopy>.Fail(ServiceHelpers.JoinErrors(errors));
         }
 
+        // DEF-02: същото издание вече съществува → трябва да се добави екземпляр, а не ново заглавие.
+        var sameEdition = _books.GetAll().FirstOrDefault(b => IsSameEdition(b, normalizedBook));
+        if (sameEdition is not null)
+        {
+            return OperationResult<BookCopy>.Fail(
+                $"Книгата „{sameEdition.Title}“ от {sameEdition.Author} вече е в каталога. " +
+                "За още едно копие я изберете в каталога и натиснете „Добави екземпляр“.");
+        }
+
         normalizedBook.Id = 0;
         var savedBook = _books.Add(normalizedBook);
         var copy = _copies.Add(new BookCopy { BookId = savedBook.Id, InventoryNumber = normalizedNumber, IsActive = true });
@@ -217,7 +226,7 @@ public class CatalogService
                     loan?.DueDate,
                     loan?.IsOverdue(today) ?? false);
             })
-            .Where(item => query.IsEmpty || query.Matches(item.Title, item.Author, item.InventoryNumber))
+            .Where(item => query.IsEmpty || query.Matches(new[] { item.Title, item.Author }, item.InventoryNumber))
             .OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(item => item.InventoryNumber, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -235,8 +244,7 @@ public class CatalogService
         return Search(null)
             .GroupBy(item => item.BookId)
             .Where(group => query.IsEmpty
-                            || query.Matches(group.First().Title, group.First().Author)
-                            || group.Any(i => query.Matches(i.InventoryNumber)))
+                            || group.Any(i => query.Matches(new[] { i.Title, i.Author }, i.InventoryNumber)))
             .Select(group =>
             {
                 var first = group.First();
@@ -254,6 +262,13 @@ public class CatalogService
             })
             .ToList();
     }
+
+    /// <summary>Едно и също издание: заглавие, автор, издателство и година съвпадат (без значение от главни/малки букви).</summary>
+    private static bool IsSameEdition(Book existing, Book candidate) =>
+        string.Equals(existing.Title, candidate.Title, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(existing.Author, candidate.Author, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(existing.Publisher ?? string.Empty, candidate.Publisher ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+        && existing.Year == candidate.Year;
 
     private List<string> ValidateInventoryNumber(string normalizedNumber, int? exceptCopyId)
     {

@@ -1,10 +1,29 @@
 using SchoolLibrary.Application.Abstractions;
 using SchoolLibrary.Application.Services;
 using SchoolLibrary.Domain;
+using SchoolLibrary.Infrastructure;
 using SchoolLibrary.Infrastructure.Repositories;
 using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Tests;
+
+/// <summary>Категории тестове – вижте tests/test_plan.md.</summary>
+public static class TestCategory
+{
+    public const string Name = "Category";
+
+    /// <summary>Един клас/правило самостоятелно, без файл.</summary>
+    public const string Component = "Component";
+
+    /// <summary>Услуга + хранилище + реален JSON файл.</summary>
+    public const string Integration = "Integration";
+
+    /// <summary>Пълни сценарии през всички модули, както ги изпълнява библиотекарят.</summary>
+    public const string System = "System";
+
+    /// <summary>Проверка, че поправен дефект не се е върнал.</summary>
+    public const string Regression = "Regression";
+}
 
 /// <summary>Фиксирана дата, за да не зависят тестовете от деня на пускане.</summary>
 public class FixedClock : IClock
@@ -15,8 +34,8 @@ public class FixedClock : IClock
 }
 
 /// <summary>
-/// Пълна библиотека върху временен JSON файл: реалните хранилища и услуги,
-/// без интерфейс. Файлът се изтрива след теста.
+/// Цялата програма без интерфейса: <see cref="LibraryApp"/> (същата интеграция като в
+/// реалното приложение) върху временен JSON файл. Файлът се изтрива след теста.
 /// </summary>
 public sealed class TestLibrary : IDisposable
 {
@@ -34,15 +53,17 @@ public sealed class TestLibrary : IDisposable
 
     public FixedClock Clock { get; }
 
-    public JsonDataStore Store { get; private set; } = null!;
+    public LibraryApp App { get; private set; } = null!;
 
-    public CatalogService Catalog { get; private set; } = null!;
+    public JsonDataStore Store => App.Store;
 
-    public ReaderService Readers { get; private set; } = null!;
+    public CatalogService Catalog => App.Catalog;
+
+    public ReaderService Readers => App.Readers;
+
+    public LibraryService Library => App.Library;
 
     public LoanRepository Loans { get; private set; } = null!;
-
-    public LibraryService Library { get; private set; } = null!;
 
     /// <summary>Правилата (срок, лимит) – по подразбиране 14 дни и 3 книги.</summary>
     public LibraryRules Rules { get; private set; } = new();
@@ -59,6 +80,7 @@ public sealed class TestLibrary : IDisposable
 
     public void Dispose()
     {
+        App?.Dispose();
         if (Directory.Exists(_directory))
         {
             Directory.Delete(_directory, recursive: true);
@@ -67,16 +89,8 @@ public sealed class TestLibrary : IDisposable
 
     private void Open()
     {
-        Store = new JsonDataStore(DataFilePath);
-        Store.Load();
-
-        var books = new BookRepository(Store);
-        var copies = new BookCopyRepository(Store);
-        var readers = new ReaderRepository(Store);
-        Loans = new LoanRepository(Store);
-
-        Catalog = new CatalogService(books, copies, Loans, Store, Clock);
-        Readers = new ReaderService(readers, Store);
-        Library = new LibraryService(books, copies, readers, Loans, Store, Clock, Rules);
+        App?.Dispose();
+        App = LibraryApp.Open(DataFilePath, Clock, Rules);
+        Loans = new LoanRepository(App.Store);
     }
 }

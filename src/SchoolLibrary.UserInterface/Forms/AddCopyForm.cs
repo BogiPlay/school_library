@@ -21,5 +21,13 @@ public class AddCopyForm : EditDialogBase
         AddField("Инвентарен номер *", _inventoryNumber);
     }
 
-    protected override OperationResult Save() => _catalog.AddCopy(_bookId, _inventoryNumber.Text);
+    /// <summary>Id на създадения екземпляр – за да бъде избран в каталога (DEF-06).</summary>
+    public int? CreatedCopyId { get; private set; }
+
+    protected override OperationResult Save()
+    {
+        var result = _catalog.AddCopy(_bookId, _inventoryNumber.Text);
+        CreatedCopyId = result.Value?.Id;
+        return result;
+    }
 }
