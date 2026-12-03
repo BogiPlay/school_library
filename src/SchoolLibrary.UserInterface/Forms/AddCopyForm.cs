@@ -11,13 +11,13 @@ public class AddCopyForm : EditDialogBase
     private readonly int _bookId;
     private readonly TextBox _inventoryNumber = new() { MaxLength = BookValidator.InventoryNumberMaxLength, CharacterCasing = CharacterCasing.Upper };
 
-    public AddCopyForm(CatalogService catalog, CatalogItem book)
+    public AddCopyForm(CatalogService catalog, int bookId, string title, string author)
         : base("Нов екземпляр")
     {
         _catalog = catalog;
-        _bookId = book.BookId;
+        _bookId = bookId;
 
-        AddField("Книга", new Label { Text = $"{book.Title} – {book.Author}", AutoSize = true, Margin = new Padding(3, 6, 3, 3) });
+        AddField("Книга", new Label { Text = $"{title} – {author}", AutoSize = true, Margin = new Padding(3, 6, 3, 3) });
         AddField("Инвентарен номер *", _inventoryNumber);
     }
 

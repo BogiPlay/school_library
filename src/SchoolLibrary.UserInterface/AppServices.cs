@@ -32,13 +32,9 @@ public sealed class AppServices
         DataFilePath = dataFilePath;
     }
 
-    /// <summary>Създава всички услуги и зарежда данните.</summary>
-    /// <exception cref="SchoolLibrary.Application.Abstractions.DataStoreException">Файлът с данни е повреден или недостъпен.</exception>
-    public static AppServices Create(string dataFilePath)
+    /// <summary>Създава всички услуги върху вече заредени данни.</summary>
+    public static AppServices Create(JsonDataStore store)
     {
-        var store = new JsonDataStore(dataFilePath);
-        store.Load();
-
         var clock = new SystemClock();
         var books = new BookRepository(store);
         var copies = new BookCopyRepository(store);
@@ -51,7 +47,7 @@ public sealed class AppServices
             new CatalogService(books, copies, loans, store, clock),
             new ReaderService(readers, store),
             new AuthService(users),
-            dataFilePath);
+            store.FilePath);
     }
 
     /// <summary>
