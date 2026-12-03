@@ -11,15 +11,15 @@ src/
   SchoolLibrary.Application/       бизнес логика – зависи само от Domain
     Abstractions/                  интерфейси на хранилищата, IUnitOfWork, IClock, DataStoreException
     Validation/                    BookValidator, ReaderValidator
-    Models/                        OperationResult, CatalogItem, LoanView, LoanPreview, LibraryReport
+    Models/                        OperationResult, CatalogItem, TitleAvailability, LoanView, LoanPreview, LibraryReport
     Services/                      LibraryService, CatalogService, ReaderService, AuthService
   SchoolLibrary.Infrastructure/    съхранение – реализира интерфейсите от Application
-    Storage/                       JsonDataStore, LibraryData
+    Storage/                       JsonDataStore, LibraryData, LibraryDataValidator
     Repositories/                  Book-, BookCopy-, Reader-, Loan-, UserRepository
     SystemClock.cs
   SchoolLibrary.UserInterface/     Windows Forms приложение
     Forms/                         MainForm, диалози за книги и читатели
-    Views/                         CatalogView, ReadersView, LoansView
+    Views/                         HomeView, CatalogView, ReadersView, LoansView
     AppServices.cs                 свързва всички обекти при стартиране
     Program.cs
 tests/
@@ -33,7 +33,7 @@ tests/
 - Нов клас за достъп до данни → първо интерфейс в `Application/Abstractions`, после реализация в Infrastructure.
 - Методите, които предстои да бъдат реализирани, хвърлят `NotImplementedException` и имат коментар `TODO PB-xx` с номера на задачата от backlog-а.
 
-## Текущо състояние (след Спринт 6)
+## Текущо състояние (след Спринт 7)
 
-- **Готово:** съхранение в JSON, модул „Книги“ (`CatalogService`, `CatalogView`), модул „Читатели“ (`ReaderService`, `ReadersView`), заемане и връщане (`LibraryService`, `LoansView`), валидация, 107 теста.
-- **Предстои:** справки (`LibraryService.GetReport` – PB-11), вход (`AuthService` – PB-13), екрани „Начало“ и „Справки“.
+- **Готово:** съхранение в JSON, модул „Книги“ (`CatalogService`, `CatalogView`), модул „Читатели“ (`ReaderService`, `ReadersView`), заемане и връщане (`LibraryService`, `LoansView`), търсене по думи и наличност по заглавия, справка и екран „Начало“ (`HomeView`), резервно копие и проверка на целостта на данните, валидация, 165 теста.
+- **Предстои:** вход (`AuthService` – PB-13), екран „Справки“ с експорт (PB-19).
