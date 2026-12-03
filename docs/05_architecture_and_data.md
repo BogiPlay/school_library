@@ -126,11 +126,13 @@ classDiagram
         +UserRole Role
     }
     class LibraryService {
+        +PreviewLoan(readerId, bookCopyId) OperationResult~LoanPreview~
         +LendCopy(readerId, bookCopyId) OperationResult~Loan~
         +ReturnCopy(loanId) OperationResult
         +GetCopyStatus(bookCopyId) CopyStatus
         +GetActiveLoans() LoanView[]
         +GetOverdueLoans() LoanView[]
+        +GetReaderHistory(readerId) LoanView[]
         +GetReport() LibraryReport
     }
     class ILoanRepository {
@@ -178,7 +180,10 @@ sequenceDiagram
     participant R as Хранилища
     participant D as JsonDataStore
 
-    L->>V: избира читател и екземпляр → „Потвърди заемане“
+    L->>V: избира читател и екземпляр
+    V->>S: PreviewLoan(readerId, copyId)
+    S-->>V: срок или причина за отказ
+    L->>V: „Потвърди заемане“
     V->>S: LendCopy(readerId, copyId)
     S->>R: читател, екземпляр, активни заемания
     S->>S: проверка BR-01, BR-02, BR-03, BR-06, BR-07, BR-10

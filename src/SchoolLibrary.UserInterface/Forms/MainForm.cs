@@ -21,8 +21,8 @@ public class MainForm : Form
         {
             ("Начало", () => Placeholder("Начало", "Обобщение: налични, заети и просрочени екземпляри (PB-11).")),
             ("Каталог", () => new CatalogView(services.Catalog)),
-            ("Читатели", () => new ReadersView(services.Readers)),
-            ("Заемания", () => Placeholder("Заемания", "Ново заемане и приемане на връщане (PB-07 – PB-10).")),
+            ("Читатели", () => new ReadersView(services.Readers, services.Library)),
+            ("Заемания", () => new LoansView(services.Library, services.Catalog, services.Readers)),
             ("Справки", () => Placeholder("Справки", "Справки за налични, заети и просрочени (PB-11).")),
         };
 

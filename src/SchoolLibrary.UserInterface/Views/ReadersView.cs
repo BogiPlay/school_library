@@ -9,6 +9,7 @@ namespace SchoolLibrary.UserInterface.Views;
 public class ReadersView : UserControl
 {
     private readonly ReaderService _readers;
+    private readonly LibraryService _library;
 
     private readonly TextBox _search = new()
     {
@@ -29,10 +30,12 @@ public class ReadersView : UserControl
     private readonly Label _summary = new() { Dock = DockStyle.Bottom, Height = 24, ForeColor = SystemColors.GrayText };
     private readonly Button _editButton = Ui.CreateButton("Редактирай");
     private readonly Button _toggleActiveButton = Ui.CreateButton("Деактивирай");
+    private readonly Button _historyButton = Ui.CreateButton("История на заеманията");
 
-    public ReadersView(ReaderService readers)
+    public ReadersView(ReaderService readers, LibraryService library)
     {
         _readers = readers;
+        _library = library;
         Dock = DockStyle.Fill;
 
         _grid.Columns.AddRange(
@@ -55,10 +58,11 @@ public class ReadersView : UserControl
         addButton.Click += (_, _) => AddReader();
         _editButton.Click += (_, _) => EditSelected();
         _toggleActiveButton.Click += (_, _) => ToggleActive();
+        _historyButton.Click += (_, _) => ShowHistory();
         _search.TextChanged += (_, _) => Reload();
 
         var toolbar = Ui.CreateToolbar();
-        toolbar.Controls.AddRange(new Control[] { _search, addButton, _editButton, _toggleActiveButton });
+        toolbar.Controls.AddRange(new Control[] { _search, addButton, _editButton, _toggleActiveButton, _historyButton });
 
         var gridHost = new Panel { Dock = DockStyle.Fill };
         gridHost.Controls.Add(_grid);
@@ -97,6 +101,7 @@ public class ReadersView : UserControl
         var selected = Selected;
         _editButton.Enabled = selected is not null;
         _toggleActiveButton.Enabled = selected is not null;
+        _historyButton.Enabled = selected is not null;
         _toggleActiveButton.Text = selected is { Reader.IsActive: false } ? "Активирай" : "Деактивирай";
     }
 
@@ -151,6 +156,17 @@ public class ReadersView : UserControl
         }
 
         Reload(row.Reader.Id);
+    }
+
+    private void ShowHistory()
+    {
+        if (Selected is not { } row)
+        {
+            return;
+        }
+
+        using var form = new LoanHistoryForm(row.Reader, _library.GetReaderHistory(row.Reader.Id));
+        form.ShowDialog(this);
     }
 
     /// <summary>Ред в таблицата – само за показване.</summary>

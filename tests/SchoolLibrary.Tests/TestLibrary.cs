@@ -42,6 +42,18 @@ public sealed class TestLibrary : IDisposable
 
     public LoanRepository Loans { get; private set; } = null!;
 
+    public LibraryService Library { get; private set; } = null!;
+
+    /// <summary>Правилата (срок, лимит) – по подразбиране 14 дни и 3 книги.</summary>
+    public LibraryRules Rules { get; private set; } = new();
+
+    /// <summary>Сменя правилата, както ако библиотекарят ги е настроил различно.</summary>
+    public void UseRules(LibraryRules rules)
+    {
+        Rules = rules;
+        Open();
+    }
+
     /// <summary>Симулира затваряне и повторно стартиране на приложението (FR-12).</summary>
     public void Restart() => Open();
 
@@ -60,9 +72,11 @@ public sealed class TestLibrary : IDisposable
 
         var books = new BookRepository(Store);
         var copies = new BookCopyRepository(Store);
+        var readers = new ReaderRepository(Store);
         Loans = new LoanRepository(Store);
 
         Catalog = new CatalogService(books, copies, Loans, Store, Clock);
-        Readers = new ReaderService(new ReaderRepository(Store), Store);
+        Readers = new ReaderService(readers, Store);
+        Library = new LibraryService(books, copies, readers, Loans, Store, Clock, Rules);
     }
 }
