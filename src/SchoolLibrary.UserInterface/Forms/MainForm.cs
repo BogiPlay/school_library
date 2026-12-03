@@ -19,11 +19,11 @@ public class MainForm : Form
 
         var sections = new (string Title, Func<Control> CreateView)[]
         {
-            ("Начало", () => Placeholder("Начало", "Обобщение: налични, заети и просрочени екземпляри (PB-11).")),
+            ("Начало", () => new HomeView(services.Library)),
             ("Каталог", () => new CatalogView(services.Catalog)),
             ("Читатели", () => new ReadersView(services.Readers, services.Library)),
             ("Заемания", () => new LoansView(services.Library, services.Catalog, services.Readers)),
-            ("Справки", () => Placeholder("Справки", "Справки за налични, заети и просрочени (PB-11).")),
+            ("Справки", () => Placeholder("Справки", "Подробни списъци и експорт на справки (PB-11, PB-19).")),
         };
 
         var navigation = new FlowLayoutPanel
@@ -46,8 +46,8 @@ public class MainForm : Form
         Controls.Add(_content);
         Controls.Add(navigation);
 
-        // Каталогът е най-използваният екран, затова се отваря първи.
-        ShowSection(_navigationButtons[1], sections[1].CreateView);
+        // Началният екран показва веднага дали има просрочени заемания.
+        ShowSection(_navigationButtons[0], sections[0].CreateView);
     }
 
     private void ShowSection(Button selectedButton, Func<Control> createView)

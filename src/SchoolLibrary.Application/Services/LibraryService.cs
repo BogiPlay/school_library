@@ -186,9 +186,20 @@ public class LibraryService
             .ThenBy(l => l.ReaderName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
-    /// <summary>Просрочени активни заемания (FR-08, BR-08).</summary>
+    /// <summary>
+    /// Просрочени активни заемания спрямо днешната дата (FR-08, BR-08) – първо най-дълго просрочените.
+    /// Изчисляват се при всяко извикване, така че списъкът винаги отговаря на текущата дата.
+    /// </summary>
     public IReadOnlyList<LoanView> GetOverdueLoans() =>
-        GetActiveLoans().Where(l => l.IsOverdue).ToList();
+        GetActiveLoans()
+            .Where(l => l.IsOverdue)
+            .OrderByDescending(l => l.DaysOverdue)
+            .ThenBy(l => l.ReaderName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    /// <summary>Просрочените заемания на един читател – причината да не може да заема (BR-07).</summary>
+    public IReadOnlyList<LoanView> GetOverdueLoansForReader(int readerId) =>
+        GetReaderHistory(readerId).Where(l => l.IsOverdue).ToList();
 
     /// <summary>Цялата история на заеманията на читател – активни и върнати (FR-07).</summary>
     public IReadOnlyList<LoanView> GetReaderHistory(int readerId) =>
@@ -197,11 +208,30 @@ public class LibraryService
             .ThenByDescending(l => l.LoanId)
             .ToList();
 
-    /// <summary>Справка за налични, заети и просрочени (FR-10).</summary>
+    /// <summary>
+    /// Справка за състоянието на библиотеката към днешната дата (FR-10).
+    /// Всеки екземпляр се брои точно в една група: наличен, зает или неактивен.
+    /// </summary>
     public LibraryReport GetReport()
     {
-        // TODO PB-11
-        throw new NotImplementedException();
+        var today = _clock.Today;
+        var copies = _copies.GetAll();
+        var activeLoans = _loans.GetActive();
+        var copiesOnLoan = activeLoans.Select(l => l.BookCopyId).ToHashSet();
+        var statuses = copies.Select(c => ServiceHelpers.GetStatus(c, copiesOnLoan)).ToList();
+        var overdue = activeLoans.Where(l => l.IsOverdue(today)).ToList();
+
+        return new LibraryReport(
+            today,
+            TotalTitles: _books.GetAll().Count,
+            TotalCopies: copies.Count,
+            AvailableCopies: statuses.Count(s => s == CopyStatus.Available),
+            CopiesOnLoan: statuses.Count(s => s == CopyStatus.OnLoan),
+            InactiveCopies: statuses.Count(s => s == CopyStatus.Inactive),
+            ActiveLoans: activeLoans.Count,
+            OverdueLoans: overdue.Count,
+            ActiveReaders: _readers.GetAll().Count(r => r.IsActive),
+            ReadersWithOverdueLoans: overdue.Select(l => l.ReaderId).Distinct().Count());
     }
 
     // ======================== Проверки ========================

@@ -2,6 +2,7 @@ using SchoolLibrary.Application.Abstractions;
 using SchoolLibrary.Application.Models;
 using SchoolLibrary.Application.Validation;
 using SchoolLibrary.Domain.Entities;
+using SchoolLibrary.Domain.Enums;
 
 namespace SchoolLibrary.Application.Services;
 
@@ -193,29 +194,64 @@ public class CatalogService
 
     /// <summary>
     /// Търсене по заглавие, автор или инвентарен номер (FR-04). Празен текст връща целия каталог.
-    /// Резултатът е по екземпляри, със статус за всеки (FR-05).
+    /// Няколко думи се търсят заедно („вазов игото“). Резултатът е по екземпляри, със статус
+    /// за всеки (FR-05), а за заетите – краен срок и дали са просрочени спрямо днешната дата.
     /// </summary>
     public IReadOnlyList<CatalogItem> Search(string? text)
     {
-        var query = (text ?? string.Empty).Trim();
+        var query = new SearchQuery(text);
+        var today = _clock.Today;
         var books = _books.GetAll().ToDictionary(b => b.Id);
-        var copiesOnLoan = _loans.GetActive().Select(l => l.BookCopyId).ToHashSet();
+        var activeLoans = _loans.GetActive().GroupBy(l => l.BookCopyId).ToDictionary(g => g.Key, g => g.First());
+        var copiesOnLoan = activeLoans.Keys.ToHashSet();
 
         return _copies.GetAll()
             .Where(c => books.ContainsKey(c.BookId))
             .Select(c =>
             {
                 var book = books[c.BookId];
+                activeLoans.TryGetValue(c.Id, out var loan);
                 return new CatalogItem(
                     c.Id, book.Id, c.InventoryNumber, book.Title, book.Author, book.Publisher, book.Year,
-                    ServiceHelpers.GetStatus(c, copiesOnLoan));
+                    ServiceHelpers.GetStatus(c, copiesOnLoan),
+                    loan?.DueDate,
+                    loan?.IsOverdue(today) ?? false);
             })
-            .Where(item => query.Length == 0
-                           || item.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || item.Author.Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || item.InventoryNumber.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Where(item => query.IsEmpty || query.Matches(item.Title, item.Author, item.InventoryNumber))
             .OrderBy(item => item.Title, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(item => item.InventoryNumber, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Търсене по заглавие и автор с обобщена наличност за всяко заглавие (FR-04, FR-05):
+    /// колко екземпляра има, колко са налични, заети и неактивни и кога най-рано се очаква връщане.
+    /// Заглавия, търсени по инвентарен номер, също се намират.
+    /// </summary>
+    public IReadOnlyList<TitleAvailability> SearchTitles(string? text)
+    {
+        var query = new SearchQuery(text);
+
+        return Search(null)
+            .GroupBy(item => item.BookId)
+            .Where(group => query.IsEmpty
+                            || query.Matches(group.First().Title, group.First().Author)
+                            || group.Any(i => query.Matches(i.InventoryNumber)))
+            .Select(group =>
+            {
+                var first = group.First();
+                return new TitleAvailability(
+                    first.BookId,
+                    first.Title,
+                    first.Author,
+                    first.Publisher,
+                    first.Year,
+                    group.Count(),
+                    group.Count(i => i.Status == CopyStatus.Available),
+                    group.Count(i => i.Status == CopyStatus.OnLoan),
+                    group.Count(i => i.Status == CopyStatus.Inactive),
+                    group.Where(i => i.DueDate is not null).Min(i => i.DueDate));
+            })
             .ToList();
     }
 
