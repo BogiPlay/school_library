@@ -4,25 +4,16 @@ using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Infrastructure.Repositories;
 
-/// <summary>Хранилище за <see cref="Book"/>, работещо върху <see cref="JsonDataStore"/>.</summary>
-public class BookRepository : IBookRepository
+public class BookRepository : JsonRepository<Book>, IBookRepository
 {
-    private readonly JsonDataStore _store;
-
-    public BookRepository(JsonDataStore store)
+    public BookRepository(JsonDataStore store) : base(store)
     {
-        _store = store;
     }
 
-    // TODO PB-02: реализация върху _store.Data
+    protected override List<Book> Items => Store.Data.Books;
 
-    public Book? GetById(int id) => throw new NotImplementedException();
+    protected override Book Copy(Book entity) => entity.Clone();
 
-    public IReadOnlyList<Book> GetAll() => throw new NotImplementedException();
-
-    public Book Add(Book entity) => throw new NotImplementedException();
-
-    public void Update(Book entity) => throw new NotImplementedException();
-
-    public IReadOnlyList<Book> Search(string text) => throw new NotImplementedException();
+    public IReadOnlyList<Book> Search(string text) =>
+        Where(b => ContainsText(b.Title, text) || ContainsText(b.Author, text));
 }

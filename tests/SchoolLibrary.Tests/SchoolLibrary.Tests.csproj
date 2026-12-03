@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SchoolLibrary.Domain\SchoolLibrary.Domain.csproj" />
     <ProjectReference Include="..\..\src\SchoolLibrary.Application\SchoolLibrary.Application.csproj" />
+    <ProjectReference Include="..\..\src\SchoolLibrary.Infrastructure\SchoolLibrary.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

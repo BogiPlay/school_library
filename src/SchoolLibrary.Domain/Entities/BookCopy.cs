@@ -3,7 +3,7 @@ namespace SchoolLibrary.Domain.Entities;
 /// <summary>
 /// Физически екземпляр на книга. Именно екземплярът се заема, а не заглавието.
 /// </summary>
-public class BookCopy
+public class BookCopy : IEntity
 {
     public int Id { get; set; }
 
@@ -18,4 +18,7 @@ public class BookCopy
     /// Екземпляри не се изтриват физически, ако имат история (BR-11).
     /// </summary>
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Независимо копие – хранилището никога не връща оригиналния обект.</summary>
+    public BookCopy Clone() => (BookCopy)MemberwiseClone();
 }

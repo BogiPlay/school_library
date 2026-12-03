@@ -4,7 +4,7 @@ namespace SchoolLibrary.Domain.Entities;
 /// Заемане – свързва един <see cref="Reader"/> с един <see cref="BookCopy"/>
 /// за определен период. Записите не се изтриват, за да се пази историята (BR-09).
 /// </summary>
-public class Loan
+public class Loan : IEntity
 {
     public int Id { get; set; }
 
@@ -28,4 +28,7 @@ public class Loan
     /// На самия краен срок заемането още не е просрочено (BR-08).
     /// </summary>
     public bool IsOverdue(DateOnly today) => IsActive && today > DueDate;
+
+    /// <summary>Независимо копие – хранилището никога не връща оригиналния обект.</summary>
+    public Loan Clone() => (Loan)MemberwiseClone();
 }

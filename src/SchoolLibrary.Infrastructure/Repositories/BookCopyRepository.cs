@@ -4,27 +4,22 @@ using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Infrastructure.Repositories;
 
-/// <summary>Хранилище за <see cref="BookCopy"/>, работещо върху <see cref="JsonDataStore"/>.</summary>
-public class BookCopyRepository : IBookCopyRepository
+public class BookCopyRepository : JsonRepository<BookCopy>, IBookCopyRepository
 {
-    private readonly JsonDataStore _store;
-
-    public BookCopyRepository(JsonDataStore store)
+    public BookCopyRepository(JsonDataStore store) : base(store)
     {
-        _store = store;
     }
 
-    // TODO PB-02: реализация върху _store.Data
+    protected override List<BookCopy> Items => Store.Data.BookCopies;
 
-    public BookCopy? GetById(int id) => throw new NotImplementedException();
+    protected override BookCopy Copy(BookCopy entity) => entity.Clone();
 
-    public IReadOnlyList<BookCopy> GetAll() => throw new NotImplementedException();
+    /// <summary>Сравнението не зависи от главни/малки букви и интервали в краищата (FR-02).</summary>
+    public BookCopy? GetByInventoryNumber(string inventoryNumber)
+    {
+        var wanted = inventoryNumber.Trim();
+        return FirstOrDefault(c => string.Equals(c.InventoryNumber.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+    }
 
-    public BookCopy Add(BookCopy entity) => throw new NotImplementedException();
-
-    public void Update(BookCopy entity) => throw new NotImplementedException();
-
-    public BookCopy? GetByInventoryNumber(string inventoryNumber) => throw new NotImplementedException();
-
-    public IReadOnlyList<BookCopy> GetByBookId(int bookId) => throw new NotImplementedException();
+    public IReadOnlyList<BookCopy> GetByBookId(int bookId) => Where(c => c.BookId == bookId);
 }
