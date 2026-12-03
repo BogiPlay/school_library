@@ -19,7 +19,8 @@
 | S8-09 | Поправка на DEF-02 (висок) и DEF-03 (среден) | Богдан Володин | Готово | `CatalogService`, `IdentifierKey.cs` |
 | S8-10 | Поправка на DEF-04 (среден) и DEF-06 (нисък) | Васил Димитров | Готово | `ReaderService`, `ReadersView`, `AddCopyForm` |
 | S8-11 | Повторна проверка – изпълнения №2 и №3 | Васил Димитров | Готово | 216 / 216 |
-| S8-12 | Release candidate 1.0.0-rc1: версия, сглобяване в CI, бележки, етикет в Git | Богдан Володин | Готово | `docs/release_notes.md`, етикет `v1.0.0-rc1` |
+| S8-12 | Release candidate 1.0.0-rc1: версия, сглобяване в CI, бележки | Богдан Володин | Готово | `docs/release_notes.md`; програмата – артефакт `SchoolLibrary-build-18` |
+| S8-14 | Етикет `v1.0.0-rc1` в Git на commit `d182962` | Богдан Володин | За изпълнение | `git tag -a v1.0.0-rc1 d182962 -m "1.0.0-rc1"` и `git push origin v1.0.0-rc1` |
 | S8-13 | Ръчни тестове TC-M1 – TC-M13 на Windows със сглобената програма | Васил Димитров | За проверка | `tests/test_cases.md`, `tests/test_results.md` |
 
 ## Критерии за завършване

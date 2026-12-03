@@ -2,10 +2,12 @@
 
 ## 1.0.0-rc1 – release candidate (03.12.2026)
 
+Етикет в Git: `v1.0.0-rc1` на commit `d182962` (сливане на Спринт 8 в `main`).
+
 Първата версия, предадена за приемателен тест. Съдържа всички функции с приоритет „Must have“ освен входа в системата (FR-13).
 
 **Как се взима:**
-- GitHub → Actions → „Build and test“ → изпълнение #16 (етикет `v1.0.0-rc1`) → артефакт `SchoolLibrary-build-16`;
+- GitHub → Actions → „Build and test“ → изпълнение [#18](https://github.com/BogiPlay/school_library/actions/runs/47085549798) на `main` (commit `d182962`) → артефакт `SchoolLibrary-build-18`;
 - може и да се сглоби от кода: `dotnet publish src/SchoolLibrary.UserInterface -c Release -r win-x64 --self-contained false`.
 
 **Изисква:** Windows 10/11 и .NET 8 Desktop Runtime.
