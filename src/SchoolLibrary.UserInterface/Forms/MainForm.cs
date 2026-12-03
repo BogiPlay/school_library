@@ -1,3 +1,4 @@
+using SchoolLibrary.Infrastructure;
 using SchoolLibrary.UserInterface.Views;
 
 namespace SchoolLibrary.UserInterface.Forms;
@@ -11,7 +12,7 @@ public class MainForm : Form
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(24) };
     private readonly List<Button> _navigationButtons = new();
 
-    public MainForm(AppServices services)
+    public MainForm(LibraryApp app)
     {
         Text = "Училищна библиотека";
         MinimumSize = new Size(1000, 640);
@@ -19,10 +20,10 @@ public class MainForm : Form
 
         var sections = new (string Title, Func<Control> CreateView)[]
         {
-            ("Начало", () => new HomeView(services.Library)),
-            ("Каталог", () => new CatalogView(services.Catalog)),
-            ("Читатели", () => new ReadersView(services.Readers, services.Library)),
-            ("Заемания", () => new LoansView(services.Library, services.Catalog, services.Readers)),
+            ("Начало", () => new HomeView(app.Library)),
+            ("Каталог", () => new CatalogView(app.Catalog)),
+            ("Читатели", () => new ReadersView(app.Readers, app.Library)),
+            ("Заемания", () => new LoansView(app.Library, app.Catalog, app.Readers)),
             ("Справки", () => Placeholder("Справки", "Подробни списъци и експорт на справки (PB-11, PB-19).")),
         };
 

@@ -9,6 +9,7 @@ namespace SchoolLibrary.Tests;
 /// Гранични случаи: празно търсене, няколко думи, специални символи, краен срок,
 /// преход между години, високосна година.
 /// </summary>
+[Trait(TestCategory.Name, TestCategory.Integration)]
 public class SearchAndOverdueTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 3);

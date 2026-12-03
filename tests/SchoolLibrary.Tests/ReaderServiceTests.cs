@@ -5,6 +5,7 @@ using Xunit;
 namespace SchoolLibrary.Tests;
 
 /// <summary>Модул „Читатели“ – FR-03, FR-11, FR-12, BR-10.</summary>
+[Trait(TestCategory.Name, TestCategory.Integration)]
 public class ReaderServiceTests : IDisposable
 {
     private readonly TestLibrary _library = new();

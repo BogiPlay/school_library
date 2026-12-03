@@ -33,3 +33,19 @@ jobs:
         with:
           name: test-results
           path: '**/TestResults/*.trx'
+
+      # Брой тестове и имената на неуспешните като анотации – виждат се в GitHub без изтегляне на логовете.
+      - name: Summarize test results
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem -Recurse -Filter *.trx) {
+            [xml]$trx = Get-Content $file.FullName
+            $c = $trx.TestRun.ResultSummary.Counters
+            Write-Output "::notice title=Test results::Total $($c.total), passed $($c.passed), failed $($c.failed)"
+            foreach ($r in $trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' }) {
+              $msg = ($r.Output.ErrorInfo.Message -replace "`r?`n", ' ')
+              if ($msg.Length -gt 300) { $msg = $msg.Substring(0, 300) }
+              Write-Output "::error title=Failed $($r.testName)::$msg"
+            }
+          }

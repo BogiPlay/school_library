@@ -1,4 +1,5 @@
 using SchoolLibrary.Application.Abstractions;
+using SchoolLibrary.Infrastructure;
 using SchoolLibrary.Infrastructure.Storage;
 using SchoolLibrary.UserInterface.Forms;
 
@@ -18,16 +19,16 @@ internal static class Program
         System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         System.Windows.Forms.Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
 
-        var store = new JsonDataStore(AppServices.DefaultDataFilePath());
+        var store = new JsonDataStore(LibraryApp.DefaultDataFilePath());
         if (!TryLoadData(store))
         {
             return;
         }
 
-        var services = AppServices.Create(store);
+        using var app = LibraryApp.Create(store);
 
         // TODO PB-13: първо LoginForm, след успешен вход – MainForm.
-        System.Windows.Forms.Application.Run(new MainForm(services));
+        System.Windows.Forms.Application.Run(new MainForm(app));
     }
 
     /// <summary>
