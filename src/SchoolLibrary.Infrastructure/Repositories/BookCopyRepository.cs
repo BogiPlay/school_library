@@ -1,4 +1,5 @@
 using SchoolLibrary.Application.Abstractions;
+using SchoolLibrary.Domain;
 using SchoolLibrary.Domain.Entities;
 using SchoolLibrary.Infrastructure.Storage;
 
@@ -14,11 +15,14 @@ public class BookCopyRepository : JsonRepository<BookCopy>, IBookCopyRepository
 
     protected override BookCopy Copy(BookCopy entity) => entity.Clone();
 
-    /// <summary>Сравнението не зависи от главни/малки букви и интервали в краищата (FR-02).</summary>
+    /// <summary>
+    /// Сравнението не зависи от главни/малки букви, интервали в краищата и от кирилски
+    /// букви, които изглеждат като латински (FR-02, DEF-03).
+    /// </summary>
     public BookCopy? GetByInventoryNumber(string inventoryNumber)
     {
-        var wanted = inventoryNumber.Trim();
-        return FirstOrDefault(c => string.Equals(c.InventoryNumber.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+        var wanted = IdentifierKey.For(inventoryNumber);
+        return FirstOrDefault(c => IdentifierKey.For(c.InventoryNumber) == wanted);
     }
 
     public IReadOnlyList<BookCopy> GetByBookId(int bookId) => Where(c => c.BookId == bookId);

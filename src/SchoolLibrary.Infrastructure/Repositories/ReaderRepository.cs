@@ -1,4 +1,5 @@
 using SchoolLibrary.Application.Abstractions;
+using SchoolLibrary.Domain;
 using SchoolLibrary.Domain.Entities;
 using SchoolLibrary.Infrastructure.Storage;
 
@@ -16,14 +17,14 @@ public class ReaderRepository : JsonRepository<Reader>, IReaderRepository
 
     public Reader? GetByCardNumber(string cardNumber)
     {
-        var wanted = cardNumber.Trim();
-        return FirstOrDefault(r => string.Equals(r.CardNumber.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+        var wanted = IdentifierKey.For(cardNumber);
+        return FirstOrDefault(r => IdentifierKey.For(r.CardNumber) == wanted);
     }
 
     public IReadOnlyList<Reader> Search(string text) =>
         Where(r => ContainsText(r.FirstName, text)
                    || ContainsText(r.LastName, text)
                    || ContainsText(r.FullName, text)
-                   || ContainsText(r.CardNumber, text)
+                   || IdentifierKey.For(r.CardNumber).Contains(IdentifierKey.For(text), StringComparison.Ordinal)
                    || ContainsText(r.SchoolClass, text));
 }

@@ -19,13 +19,28 @@ internal static class Program
         System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         System.Windows.Forms.Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
 
-        var store = new JsonDataStore(LibraryApp.DefaultDataFilePath());
-        if (!TryLoadData(store))
+        var dataFilePath = LibraryApp.DefaultDataFilePath();
+
+        // Само един прозорец върху едни и същи данни (DEF-01).
+        DataFileLock fileLock;
+        try
         {
+            fileLock = DataFileLock.Acquire(dataFilePath);
+        }
+        catch (DataStoreException ex)
+        {
+            MessageBox.Show(ex.Message, AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        using var app = LibraryApp.Create(store);
+        var store = new JsonDataStore(dataFilePath);
+        if (!TryLoadData(store))
+        {
+            fileLock.Dispose();
+            return;
+        }
+
+        using var app = LibraryApp.Create(store, fileLock: fileLock);
 
         // TODO PB-13: първо LoginForm, след успешен вход – MainForm.
         System.Windows.Forms.Application.Run(new MainForm(app));

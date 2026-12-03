@@ -9,13 +9,18 @@ namespace SchoolLibrary.Application.Services;
 public class ReaderService
 {
     private readonly IReaderRepository _readers;
+    private readonly ILoanRepository _loans;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ReaderService(IReaderRepository readers, IUnitOfWork unitOfWork)
+    public ReaderService(IReaderRepository readers, ILoanRepository loans, IUnitOfWork unitOfWork)
     {
         _readers = readers;
+        _loans = loans;
         _unitOfWork = unitOfWork;
     }
+
+    /// <summary>Брой книги, които читателят още не е върнал.</summary>
+    public int CountActiveLoans(int readerId) => _loans.GetByReaderId(readerId).Count(l => l.IsActive);
 
     public Reader? GetById(int readerId) => _readers.GetById(readerId);
 
@@ -108,10 +113,22 @@ public class ReaderService
         reader.IsActive = isActive;
         _readers.Update(reader);
 
-        return ServiceHelpers.TrySave(_unitOfWork)
-               ?? OperationResult.Ok(isActive
-                   ? $"Читателят {reader.FullName} е активиран."
-                   : $"Читателят {reader.FullName} е деактивиран и не може да получава нови книги.");
+        if (ServiceHelpers.TrySave(_unitOfWork) is { } saveError)
+        {
+            return saveError;
+        }
+
+        if (isActive)
+        {
+            return OperationResult.Ok($"Читателят {reader.FullName} е активиран.");
+        }
+
+        // DEF-04: библиотекарят трябва да знае, че има книги за прибиране.
+        var booksToReturn = CountActiveLoans(readerId);
+        var warning = booksToReturn == 0
+            ? string.Empty
+            : $" Внимание: има {booksToReturn} {(booksToReturn == 1 ? "книга" : "книги")} за връщане – заеманията остават активни, докато не бъдат върнати.";
+        return OperationResult.Ok($"Читателят {reader.FullName} е деактивиран и не може да получава нови книги.{warning}");
     }
 
     /// <summary>Търсене по име, фамилия, номер на карта или клас. Празен текст връща всички.</summary>

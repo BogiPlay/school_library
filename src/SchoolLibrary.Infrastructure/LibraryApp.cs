@@ -14,8 +14,11 @@ namespace SchoolLibrary.Infrastructure;
 /// </summary>
 public sealed class LibraryApp : IDisposable
 {
-    private LibraryApp(JsonDataStore store, IClock clock, LibraryRules rules)
+    private readonly DataFileLock? _fileLock;
+
+    private LibraryApp(JsonDataStore store, IClock clock, LibraryRules rules, DataFileLock? fileLock)
     {
+        _fileLock = fileLock;
         Store = store;
         Clock = clock;
         Rules = rules;
@@ -27,7 +30,7 @@ public sealed class LibraryApp : IDisposable
         var users = new UserRepository(store);
 
         Catalog = new CatalogService(books, copies, loans, store, clock);
-        Readers = new ReaderService(readers, store);
+        Readers = new ReaderService(readers, loans, store);
         Library = new LibraryService(books, copies, readers, loans, store, clock, rules);
         Auth = new AuthService(users);
     }
@@ -51,18 +54,33 @@ public sealed class LibraryApp : IDisposable
 
     public string DataFilePath => Store.FilePath;
 
-    /// <summary>Отваря файла с данни и сглобява всички модули.</summary>
-    /// <exception cref="DataStoreException">Файлът е повреден или недостъпен.</exception>
+    /// <summary>
+    /// Заключва файла с данни за този прозорец, зарежда го и сглобява всички модули.
+    /// Заключването се освобождава с <see cref="Dispose"/>.
+    /// </summary>
+    /// <exception cref="DataStoreException">Файлът е повреден, недостъпен или вече отворен в друг прозорец.</exception>
     public static LibraryApp Open(string dataFilePath, IClock? clock = null, LibraryRules? rules = null)
     {
-        var store = new JsonDataStore(dataFilePath);
-        store.Load();
-        return Create(store, clock, rules);
+        var fileLock = DataFileLock.Acquire(dataFilePath);
+        try
+        {
+            var store = new JsonDataStore(dataFilePath);
+            store.Load();
+            return Create(store, clock, rules, fileLock);
+        }
+        catch
+        {
+            fileLock.Dispose();
+            throw;
+        }
     }
 
-    /// <summary>Сглобява модулите върху вече заредено (или възстановено) хранилище.</summary>
-    public static LibraryApp Create(JsonDataStore loadedStore, IClock? clock = null, LibraryRules? rules = null) =>
-        new(loadedStore, clock ?? new SystemClock(), rules ?? new LibraryRules());
+    /// <summary>
+    /// Сглобява модулите върху вече заредено (или възстановено) хранилище.
+    /// Ако е подадено заключване, приложението го освобождава при <see cref="Dispose"/>.
+    /// </summary>
+    public static LibraryApp Create(JsonDataStore loadedStore, IClock? clock = null, LibraryRules? rules = null, DataFileLock? fileLock = null) =>
+        new(loadedStore, clock ?? new SystemClock(), rules ?? new LibraryRules(), fileLock);
 
     /// <summary>
     /// Данните се пазят в профила на потребителя (%LOCALAPPDATA%\SchoolLibrary),
@@ -74,7 +92,5 @@ public sealed class LibraryApp : IDisposable
             "SchoolLibrary",
             "library.json");
 
-    public void Dispose()
-    {
-    }
+    public void Dispose() => _fileLock?.Dispose();
 }

@@ -1,3 +1,4 @@
+using SchoolLibrary.Domain;
 using SchoolLibrary.Domain.Entities;
 
 namespace SchoolLibrary.Infrastructure.Storage;
@@ -80,10 +81,10 @@ public static class LibraryDataValidator
     {
         foreach (var group in values
                      .Where(v => !string.IsNullOrWhiteSpace(v))
-                     .GroupBy(v => v.Trim(), StringComparer.OrdinalIgnoreCase)
+                     .GroupBy(IdentifierKey.For)
                      .Where(g => g.Count() > 1))
         {
-            problems.Add($"{name} {group.Key} се среща {group.Count()} пъти.");
+            problems.Add($"{name} {group.First().Trim()} се среща {group.Count()} пъти.");
         }
     }
 }

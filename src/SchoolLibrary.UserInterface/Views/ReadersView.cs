@@ -138,9 +138,11 @@ public class ReadersView : UserControl
         }
 
         var activate = !row.Reader.IsActive;
+        var booksToReturn = _readers.CountActiveLoans(row.Reader.Id);
+        var booksNote = booksToReturn == 0 ? string.Empty : $"\n\nВНИМАНИЕ: читателят още има {booksToReturn} книги за връщане.";
         if (!activate && MessageBox.Show(
                 this,
-                $"Да се деактивира ли {row.Reader.FullName} ({row.CardNumber})?\nНеактивен читател не може да получава нови книги.",
+                $"Да се деактивира ли {row.Reader.FullName} ({row.CardNumber})?\nНеактивен читател не може да получава нови книги.{booksNote}",
                 "Потвърждение",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question) != DialogResult.Yes)
@@ -153,6 +155,11 @@ public class ReadersView : UserControl
         {
             Ui.ShowWarning(this, result.Message);
             return;
+        }
+
+        if (booksToReturn > 0)
+        {
+            Ui.ShowInfo(this, result.Message);
         }
 
         Reload(row.Reader.Id);
