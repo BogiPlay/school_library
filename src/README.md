@@ -11,7 +11,7 @@ src/
   SchoolLibrary.Application/       бизнес логика – зависи само от Domain
     Abstractions/                  интерфейси на хранилищата, IUnitOfWork, IClock, DataStoreException
     Validation/                    BookValidator, ReaderValidator
-    Models/                        OperationResult, CatalogItem, LoanView, LibraryReport
+    Models/                        OperationResult, CatalogItem, LoanView, LoanPreview, LibraryReport
     Services/                      LibraryService, CatalogService, ReaderService, AuthService
   SchoolLibrary.Infrastructure/    съхранение – реализира интерфейсите от Application
     Storage/                       JsonDataStore, LibraryData
@@ -19,7 +19,7 @@ src/
     SystemClock.cs
   SchoolLibrary.UserInterface/     Windows Forms приложение
     Forms/                         MainForm, диалози за книги и читатели
-    Views/                         CatalogView, ReadersView
+    Views/                         CatalogView, ReadersView, LoansView
     AppServices.cs                 свързва всички обекти при стартиране
     Program.cs
 tests/
@@ -33,7 +33,7 @@ tests/
 - Нов клас за достъп до данни → първо интерфейс в `Application/Abstractions`, после реализация в Infrastructure.
 - Методите, които предстои да бъдат реализирани, хвърлят `NotImplementedException` и имат коментар `TODO PB-xx` с номера на задачата от backlog-а.
 
-## Текущо състояние (след Спринт 5)
+## Текущо състояние (след Спринт 6)
 
-- **Готово:** съхранение в JSON, модул „Книги“ (`CatalogService`, `CatalogView`), модул „Читатели“ (`ReaderService`, `ReadersView`), валидация, 72 теста.
-- **Предстои:** заемане и връщане (`LibraryService` – PB-07 – PB-11), вход (`AuthService` – PB-13), екрани „Начало“, „Заемания“, „Справки“.
+- **Готово:** съхранение в JSON, модул „Книги“ (`CatalogService`, `CatalogView`), модул „Читатели“ (`ReaderService`, `ReadersView`), заемане и връщане (`LibraryService`, `LoansView`), валидация, 107 теста.
+- **Предстои:** справки (`LibraryService.GetReport` – PB-11), вход (`AuthService` – PB-13), екрани „Начало“ и „Справки“.
