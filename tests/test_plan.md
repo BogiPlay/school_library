@@ -24,8 +24,8 @@
 
 | Ниво | Какво проверява | Къде | Брой (rc1) | Пускане само на нивото |
 |---|---|---|---|---|
-| **Компонентни** | Един клас самостоятелно: правила (`Loan.IsOverdue`), валидатори, хранилището (`JsonDataStore`) | `LoanTests`, `ValidatorTests`, `JsonDataStoreTests` | 74 | `dotnet test --filter Category=Component` |
-| **Интеграционни** | Услуга + хранилища + реален JSON файл, по модул | `CatalogServiceTests`, `ReaderServiceTests`, `LibraryServiceTests`, `SearchAndOverdueTests` | 126 | `dotnet test --filter Category=Integration` |
+| **Компонентни** | Един клас самостоятелно: правила (`Loan.IsOverdue`), валидатори, хранилището (`JsonDataStore`) | `LoanTests`, `ValidatorTests`, `JsonDataStoreTests` | 63 | `dotnet test --filter Category=Component` |
+| **Интеграционни** | Услуга + хранилища + реален JSON файл, по модул | `CatalogServiceTests`, `ReaderServiceTests`, `LibraryServiceTests`, `SearchAndOverdueTests` | 137 | `dotnet test --filter Category=Integration` |
 | **Системни (end-to-end)** | Пълни сценарии през интегрираните модули (`LibraryApp`) с рестартиране | `SystemTests` (ST-01 – ST-08) | 8 | `dotnet test --filter Category=System` |
 | **Регресионни** | Поправените дефекти не се връщат | `RegressionTests` (DEF-01 – DEF-04) | 8 | `dotnet test --filter Category=Regression` |
 | **Регресия на целия пакет** | Всички тестове при всяка промяна | GitHub Actions „Build and test“ при всеки push | 216 | `dotnet test` |
