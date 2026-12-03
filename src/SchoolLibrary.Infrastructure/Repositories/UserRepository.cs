@@ -4,25 +4,16 @@ using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Infrastructure.Repositories;
 
-/// <summary>Хранилище за <see cref="SystemUser"/>, работещо върху <see cref="JsonDataStore"/>.</summary>
-public class UserRepository : IUserRepository
+public class UserRepository : JsonRepository<SystemUser>, IUserRepository
 {
-    private readonly JsonDataStore _store;
-
-    public UserRepository(JsonDataStore store)
+    public UserRepository(JsonDataStore store) : base(store)
     {
-        _store = store;
     }
 
-    // TODO PB-02: реализация върху _store.Data
+    protected override List<SystemUser> Items => Store.Data.Users;
 
-    public SystemUser? GetById(int id) => throw new NotImplementedException();
+    protected override SystemUser Copy(SystemUser entity) => entity.Clone();
 
-    public IReadOnlyList<SystemUser> GetAll() => throw new NotImplementedException();
-
-    public SystemUser Add(SystemUser entity) => throw new NotImplementedException();
-
-    public void Update(SystemUser entity) => throw new NotImplementedException();
-
-    public SystemUser? GetByUsername(string username) => throw new NotImplementedException();
+    public SystemUser? GetByUsername(string username) =>
+        FirstOrDefault(u => string.Equals(u.Username, username.Trim(), StringComparison.OrdinalIgnoreCase));
 }

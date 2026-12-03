@@ -20,19 +20,26 @@ public sealed class AppServices
 
     public AuthService Auth { get; }
 
-    private AppServices(LibraryService library, CatalogService catalog, ReaderService readers, AuthService auth)
+    /// <summary>Път до файла с данни – показва се на потребителя при проблем.</summary>
+    public string DataFilePath { get; }
+
+    private AppServices(LibraryService library, CatalogService catalog, ReaderService readers, AuthService auth, string dataFilePath)
     {
         Library = library;
         Catalog = catalog;
         Readers = readers;
         Auth = auth;
+        DataFilePath = dataFilePath;
     }
 
+    /// <summary>Създава всички услуги и зарежда данните.</summary>
+    /// <exception cref="SchoolLibrary.Application.Abstractions.DataStoreException">Файлът с данни е повреден или недостъпен.</exception>
     public static AppServices Create(string dataFilePath)
     {
         var store = new JsonDataStore(dataFilePath);
-        // TODO PB-02: store.Load();
+        store.Load();
 
+        var clock = new SystemClock();
         var books = new BookRepository(store);
         var copies = new BookCopyRepository(store);
         var readers = new ReaderRepository(store);
@@ -40,9 +47,20 @@ public sealed class AppServices
         var users = new UserRepository(store);
 
         return new AppServices(
-            new LibraryService(books, copies, readers, loans, store, new SystemClock(), new LibraryRules()),
-            new CatalogService(books, copies, loans, store),
+            new LibraryService(books, copies, readers, loans, store, clock, new LibraryRules()),
+            new CatalogService(books, copies, loans, store, clock),
             new ReaderService(readers, store),
-            new AuthService(users));
+            new AuthService(users),
+            dataFilePath);
     }
+
+    /// <summary>
+    /// Данните се пазят в профила на потребителя (%LOCALAPPDATA%\SchoolLibrary),
+    /// където приложението винаги има право да пише.
+    /// </summary>
+    public static string DefaultDataFilePath() =>
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SchoolLibrary",
+            "library.json");
 }

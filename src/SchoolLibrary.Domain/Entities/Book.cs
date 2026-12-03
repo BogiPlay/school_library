@@ -4,7 +4,7 @@ namespace SchoolLibrary.Domain.Entities;
 /// Заглавие (библиографски запис). Едно заглавие може да има много физически
 /// екземпляра (<see cref="BookCopy"/>), всеки със собствен инвентарен номер.
 /// </summary>
-public class Book
+public class Book : IEntity
 {
     public int Id { get; set; }
 
@@ -17,4 +17,7 @@ public class Book
     public string? Publisher { get; set; }
 
     public int? Year { get; set; }
+
+    /// <summary>Независимо копие – хранилището никога не връща оригиналния обект.</summary>
+    public Book Clone() => (Book)MemberwiseClone();
 }

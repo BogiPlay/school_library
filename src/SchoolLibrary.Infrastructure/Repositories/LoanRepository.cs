@@ -4,29 +4,19 @@ using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Infrastructure.Repositories;
 
-/// <summary>Хранилище за <see cref="Loan"/>, работещо върху <see cref="JsonDataStore"/>.</summary>
-public class LoanRepository : ILoanRepository
+public class LoanRepository : JsonRepository<Loan>, ILoanRepository
 {
-    private readonly JsonDataStore _store;
-
-    public LoanRepository(JsonDataStore store)
+    public LoanRepository(JsonDataStore store) : base(store)
     {
-        _store = store;
     }
 
-    // TODO PB-02: реализация върху _store.Data
+    protected override List<Loan> Items => Store.Data.Loans;
 
-    public Loan? GetById(int id) => throw new NotImplementedException();
+    protected override Loan Copy(Loan entity) => entity.Clone();
 
-    public IReadOnlyList<Loan> GetAll() => throw new NotImplementedException();
+    public IReadOnlyList<Loan> GetActive() => Where(l => l.IsActive);
 
-    public Loan Add(Loan entity) => throw new NotImplementedException();
+    public IReadOnlyList<Loan> GetByReaderId(int readerId) => Where(l => l.ReaderId == readerId);
 
-    public void Update(Loan entity) => throw new NotImplementedException();
-
-    public IReadOnlyList<Loan> GetActive() => throw new NotImplementedException();
-
-    public IReadOnlyList<Loan> GetByReaderId(int readerId) => throw new NotImplementedException();
-
-    public Loan? GetActiveByCopyId(int bookCopyId) => throw new NotImplementedException();
+    public Loan? GetActiveByCopyId(int bookCopyId) => FirstOrDefault(l => l.IsActive && l.BookCopyId == bookCopyId);
 }

@@ -4,25 +4,26 @@ using SchoolLibrary.Infrastructure.Storage;
 
 namespace SchoolLibrary.Infrastructure.Repositories;
 
-/// <summary>Хранилище за <see cref="Reader"/>, работещо върху <see cref="JsonDataStore"/>.</summary>
-public class ReaderRepository : IReaderRepository
+public class ReaderRepository : JsonRepository<Reader>, IReaderRepository
 {
-    private readonly JsonDataStore _store;
-
-    public ReaderRepository(JsonDataStore store)
+    public ReaderRepository(JsonDataStore store) : base(store)
     {
-        _store = store;
     }
 
-    // TODO PB-02: реализация върху _store.Data
+    protected override List<Reader> Items => Store.Data.Readers;
 
-    public Reader? GetById(int id) => throw new NotImplementedException();
+    protected override Reader Copy(Reader entity) => entity.Clone();
 
-    public IReadOnlyList<Reader> GetAll() => throw new NotImplementedException();
+    public Reader? GetByCardNumber(string cardNumber)
+    {
+        var wanted = cardNumber.Trim();
+        return FirstOrDefault(r => string.Equals(r.CardNumber.Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+    }
 
-    public Reader Add(Reader entity) => throw new NotImplementedException();
-
-    public void Update(Reader entity) => throw new NotImplementedException();
-
-    public IReadOnlyList<Reader> Search(string text) => throw new NotImplementedException();
+    public IReadOnlyList<Reader> Search(string text) =>
+        Where(r => ContainsText(r.FirstName, text)
+                   || ContainsText(r.LastName, text)
+                   || ContainsText(r.FullName, text)
+                   || ContainsText(r.CardNumber, text)
+                   || ContainsText(r.SchoolClass, text));
 }

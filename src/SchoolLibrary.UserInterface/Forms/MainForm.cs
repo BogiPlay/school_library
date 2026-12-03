@@ -1,3 +1,5 @@
+using SchoolLibrary.UserInterface.Views;
+
 namespace SchoolLibrary.UserInterface.Forms;
 
 /// <summary>
@@ -6,25 +8,23 @@ namespace SchoolLibrary.UserInterface.Forms;
 /// </summary>
 public class MainForm : Form
 {
-    private readonly AppServices _services;
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(24) };
-
-    private static readonly (string Title, string Placeholder)[] Sections =
-    {
-        ("Начало", "Обобщение: налични, заети и просрочени екземпляри (PB-11)."),
-        ("Каталог", "Търсене и управление на книги и екземпляри (PB-03, PB-05, PB-06)."),
-        ("Читатели", "Регистър на учениците и учителите (PB-04)."),
-        ("Заемания", "Ново заемане и приемане на връщане (PB-07 – PB-10)."),
-        ("Справки", "Справки за налични, заети и просрочени (PB-11)."),
-    };
+    private readonly List<Button> _navigationButtons = new();
 
     public MainForm(AppServices services)
     {
-        _services = services;
-
         Text = "Училищна библиотека";
-        MinimumSize = new Size(900, 600);
+        MinimumSize = new Size(1000, 640);
         StartPosition = FormStartPosition.CenterScreen;
+
+        var sections = new (string Title, Func<Control> CreateView)[]
+        {
+            ("Начало", () => Placeholder("Начало", "Обобщение: налични, заети и просрочени екземпляри (PB-11).")),
+            ("Каталог", () => new CatalogView(services.Catalog)),
+            ("Читатели", () => new ReadersView(services.Readers)),
+            ("Заемания", () => Placeholder("Заемания", "Ново заемане и приемане на връщане (PB-07 – PB-10).")),
+            ("Справки", () => Placeholder("Справки", "Справки за налични, заети и просрочени (PB-11).")),
+        };
 
         var navigation = new FlowLayoutPanel
         {
@@ -32,33 +32,48 @@ public class MainForm : Form
             Width = 180,
             FlowDirection = FlowDirection.TopDown,
             Padding = new Padding(8),
+            BackColor = SystemColors.ControlLight,
         };
 
-        foreach (var (title, placeholder) in Sections)
+        foreach (var (title, createView) in sections)
         {
-            var button = new Button { Text = title, Width = 160, Height = 40 };
-            button.Click += (_, _) => ShowSection(title, placeholder);
+            var button = new Button { Text = title, Width = 160, Height = 40, FlatStyle = FlatStyle.Flat };
+            button.Click += (_, _) => ShowSection(button, createView);
+            _navigationButtons.Add(button);
             navigation.Controls.Add(button);
         }
 
         Controls.Add(_content);
         Controls.Add(navigation);
 
-        ShowSection(Sections[0].Title, Sections[0].Placeholder);
+        // Каталогът е най-използваният екран, затова се отваря първи.
+        ShowSection(_navigationButtons[1], sections[1].CreateView);
     }
 
-    /// <summary>
-    /// Временно показва заглавие и описание. Всяка секция ще бъде заменена
-    /// от собствен UserControl (CatalogView, ReadersView, LoansView…).
-    /// </summary>
-    private void ShowSection(string title, string placeholder)
+    private void ShowSection(Button selectedButton, Func<Control> createView)
     {
-        _content.Controls.Clear();
-        _content.Controls.Add(new Label
+        foreach (var button in _navigationButtons)
         {
-            Text = $"{title}\n\n{placeholder}\n\n(Предстои реализация.)",
-            Dock = DockStyle.Fill,
-            Font = new Font(Font.FontFamily, 12),
-        });
+            var isSelected = button == selectedButton;
+            button.BackColor = isSelected ? SystemColors.Highlight : SystemColors.Control;
+            button.ForeColor = isSelected ? SystemColors.HighlightText : SystemColors.ControlText;
+        }
+
+        var oldViews = _content.Controls.Cast<Control>().ToList();
+        _content.Controls.Clear();
+        foreach (var old in oldViews)
+        {
+            old.Dispose();
+        }
+
+        var view = createView();
+        view.Dock = DockStyle.Fill;
+        _content.Controls.Add(view);
     }
+
+    private static Control Placeholder(string title, string description) => new Label
+    {
+        Text = $"{title}\n\n{description}\n\n(Предстои реализация.)",
+        Font = new Font(SystemFonts.DefaultFont.FontFamily, 12),
+    };
 }

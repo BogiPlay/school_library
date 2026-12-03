@@ -1,3 +1,4 @@
+using SchoolLibrary.Application.Abstractions;
 using SchoolLibrary.UserInterface.Forms;
 
 namespace SchoolLibrary.UserInterface;
@@ -9,8 +10,16 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        var dataFile = Path.Combine(AppContext.BaseDirectory, "data", "library.json");
-        var services = AppServices.Create(dataFile);
+        AppServices services;
+        try
+        {
+            services = AppServices.Create(AppServices.DefaultDataFilePath());
+        }
+        catch (DataStoreException ex)
+        {
+            MessageBox.Show(ex.Message, "Училищна библиотека", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
 
         // TODO PB-13: първо LoginForm, след успешен вход – MainForm.
         // Пълното име е нужно, защото „Application“ съвпада с namespace SchoolLibrary.Application.

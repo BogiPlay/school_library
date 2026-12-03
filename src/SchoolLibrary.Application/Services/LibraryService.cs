@@ -59,8 +59,14 @@ public class LibraryService
     /// <summary>Наличност на екземпляр (FR-05) – изчислява се от активните заемания.</summary>
     public CopyStatus GetCopyStatus(int bookCopyId)
     {
-        // TODO PB-06
-        throw new NotImplementedException();
+        var copy = _copies.GetById(bookCopyId)
+                   ?? throw new KeyNotFoundException($"Екземпляр с Id {bookCopyId} не съществува.");
+
+        var copiesOnLoan = _loans.GetActiveByCopyId(bookCopyId) is null
+            ? new HashSet<int>()
+            : new HashSet<int> { bookCopyId };
+
+        return ServiceHelpers.GetStatus(copy, copiesOnLoan);
     }
 
     /// <summary>Активни заемания (FR-09).</summary>
