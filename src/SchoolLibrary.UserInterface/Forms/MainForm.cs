@@ -13,9 +13,11 @@ public class MainForm : Form
     private readonly Panel _content = new() { Dock = DockStyle.Fill, Padding = new Padding(24) };
     private readonly List<Button> _navigationButtons = new();
 
-    public MainForm(LibraryApp app)
+    public MainForm(LibraryApp app, bool demoMode = false)
     {
-        Text = $"Училищна библиотека {AppVersion}";
+        Text = demoMode
+            ? $"Училищна библиотека {AppVersion} – ДЕМОНСТРАЦИЯ (примерни данни)"
+            : $"Училищна библиотека {AppVersion}";
         MinimumSize = new Size(1000, 640);
         StartPosition = FormStartPosition.CenterScreen;
 

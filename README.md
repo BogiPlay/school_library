@@ -13,41 +13,50 @@
 - Учебна година: 2026/2027
 - Хранилище: https://github.com/BogiPlay/school_library
 
+## Бърз старт
+
+| Аз съм… | Чета |
+|---|---|
+| **Библиотекар** – искам да използвам програмата | [`docs/installation.md`](docs/installation.md) (част А) → [`user-docs/quick_guide.md`](user-docs/quick_guide.md) |
+| **Разработчик** – искам да компилирам и тествам | [`docs/installation.md`](docs/installation.md) (част Б) → [`src/README.md`](src/README.md) |
+| **Оценяващ** – искам да видя резултата | [`presentation/defense_plan.md`](presentation/defense_plan.md), [`presentation/demo_script.md`](presentation/demo_script.md), [`tests/test_results.md`](tests/test_results.md), [`presentation/contribution.md`](presentation/contribution.md) |
+
+**Накратко:**
+1. Изтеглете `SchoolLibrary-1.0.0.zip` от [Releases](https://github.com/BogiPlay/school_library/releases).
+2. Разархивирайте го.
+3. Стартирайте `SchoolLibrary.exe`.
+
+Нужен е само Windows 10/11 – програмата съдържа всичко необходимо. За демонстрация с примерни данни стартирайте `Demo-new.cmd`.
+
+## Какво може версия 1.0.0
+
+- **Начало** – брой налични, заети, просрочени и неактивни екземпляри; списък с просрочените заемания.
+- **Каталог** – книги и физически екземпляри с уникален инвентарен номер; търсене по няколко думи; наличност „по заглавия“ и „по екземпляри“.
+- **Читатели** – ученици и учители с уникална читателска карта; история на заеманията.
+- **Заемания** – ново заемане с преглед на срока и автоматична проверка на правилата (лимит 3 книги, без просрочени); приемане на връщане.
+- **Данни** – автоматичен запис, резервно копие, възстановяване при повреда, само един отворен прозорец.
+
+Ограничения и следващи стъпки: [`docs/future_improvements.md`](docs/future_improvements.md).
+
 ## Технологии и архитектура
 
-- **Език и платформа:** C# / .NET 8
+- **Език и платформа:** C# / .NET 10 (LTS)
 - **Интерфейс:** Windows Forms (настолно приложение за Windows)
-- **Данни:** локален JSON файл зад интерфейси на хранилища
-- **Архитектура:** слоеста – `Domain` → `Application` → `Infrastructure` / `UserInterface`
-- **Тестове:** xUnit
+- **Данни:** локален JSON файл с резервно копие, зад интерфейси на хранилища
+- **Архитектура:** слоеста – `Domain` → `Application` → `Infrastructure` / `UserInterface`; модулите се сглобяват в `LibraryApp`
+- **Тестове:** xUnit – 224 автоматизирани теста (компонентни, интеграционни, системни, регресионни), изпълнявани в GitHub Actions при всеки push
 
 Схеми и отговорности на компонентите: [`docs/05_architecture_and_data.md`](docs/05_architecture_and_data.md).
 
-## Стартиране на приложението (скелет)
+## Текуща версия: 1.0.0
 
-1. Инсталирайте Visual Studio 2022 с „.NET desktop development“ или .NET 8 SDK.
-2. Отворете `SchoolLibrary.sln`.
-3. Стартирайте проекта `SchoolLibrary.UserInterface` (F5).
-4. Тестове: Test Explorer или `dotnet test` от корена на хранилището.
+- Бележки към версиите: [`docs/release_notes.md`](docs/release_notes.md)
+- Тестов отчет: [`tests/test_plan.md`](tests/test_plan.md), [`tests/test_results.md`](tests/test_results.md), [`tests/defects.md`](tests/defects.md)
+- Екипен процес: [`project-management/`](project-management/) – backlog, спринтове 4 – 9, роли, [`git_workflow.md`](project-management/git_workflow.md)
 
-Работят екраните:
+## Прототип от Спринт 3
 
-- **„Начало“** – брой налични, заети и просрочени екземпляри и списък с просрочените заемания;
-- **„Каталог“** – търсене по заглавие, автор или инвентарен номер, наличност по заглавия и по екземпляри;
-- **„Читатели“** – регистър с история на заеманията;
-- **„Заемания“** – ново заемане и приемане на връщане.
-
-Данните се пазят в `%LOCALAPPDATA%\SchoolLibrary\library.json`. Предишната версия остава в `library.json.bak` и при повреден файл програмата предлага да я възстанови. Входът в системата и справките с експорт предстоят.
-
-Компилацията и тестовете се изпълняват автоматично при всеки push – вижте раздел **Actions** в GitHub.
-
-## Текуща версия: 1.0.0-rc1 (release candidate)
-
-- Бележки към версията: [`docs/release_notes.md`](docs/release_notes.md)
-- Готова програма: GitHub → Actions → „Build and test“ → артефакт `SchoolLibrary-build-…` (изисква .NET 8 Desktop Runtime)
-- Тестове: 216 автоматизирани (компонентни, интеграционни, системни, регресионни) – [`tests/test_plan.md`](tests/test_plan.md), [`tests/test_results.md`](tests/test_results.md), [`tests/defects.md`](tests/defects.md)
-
-## Преглед на прототипа
+HTML прототипът на интерфейса е запазен за историята на проекта:
 
 1. Отворете папката `prototype`.
 2. Стартирайте файла `index.html` с двоен клик.
@@ -66,26 +75,29 @@
 - [x] Заемане и връщане – Спринт 6
 - [x] Търсене, просрочия и съхранение на данни – Спринт 7
 - [x] Интеграция и системно тестване, release candidate 1.0.0-rc1 – Спринт 8
-- [ ] Вход в системата и справки с експорт
-- [ ] Тестване с реални потребители
-- [ ] Документация на готовото приложение
-- [ ] Представяне
+- [x] Завършване и защита, версия 1.0.0 – Спринт 9
+- [ ] Вход в системата, настройки и справки с експорт – вижте `docs/future_improvements.md`
+- [ ] Проверка на ръководството със съученик и ръчни тестове на Windows
+- [ ] Приемателен тест с библиотекаря
+- [ ] Защита – вижте `presentation/submission_checklist.md`
 
 ## Структура
 
-- `docs` – анализ, изисквания, user stories, use cases и проектни решения
+- `docs` – анализ, изисквания, user stories, use cases, архитектура, проектни решения, инсталиране, подобрения, бележки към версиите
 - `project-management` – backlog, спринтове, итерации, роли и правила за работа с Git
 - `prototype` – интерактивен HTML прототип
-- `SchoolLibrary.sln` – решение за Visual Studio
+- `SchoolLibrary.sln` – решение за Visual Studio 2026 / .NET 10
 - `src` – програмен код (Domain, Application, Infrastructure, UserInterface)
 - `tests` – тестови планове, протокол за използваемост и проектът `SchoolLibrary.Tests`
-- `user-docs` – ръководство за потребителя
-- `presentation` – материали за защита
+- `user-docs` – кратко и подробно ръководство за библиотекаря
+- `presentation` – план за защитата, демонстрационен сценарий, индивидуален принос, контролен списък за предаване
 
 ## Работа в екип
 
-Работим с feature клонове и Pull Request-и към `main`. Правилата са в [`project-management/git_workflow.md`](project-management/git_workflow.md), а задачите – в [`project-management/backlog.md`](project-management/backlog.md).
+Работим с отделен клон за всяка задача, който се слива в `main` след преглед от другия член на екипа. Правилата са в [`project-management/git_workflow.md`](project-management/git_workflow.md), а задачите – в [`project-management/backlog.md`](project-management/backlog.md).
 
 ## Важно
 
-Прототипът демонстрира навигация и основни потребителски потоци. Той не е свързан с база данни и не представлява завършена система. Протоколът за тест със съученик трябва да бъде попълнен след реално наблюдение.
+- Бизнес правилата (срок 14 дни, до 3 книги) са начални предложения и трябва да бъдат потвърдени от библиотекаря.
+- Входът в системата (FR-13) не е реализиран в 1.0.0 – програмата е предназначена за компютъра в библиотеката.
+- Протоколите от тестовете с потребители (`tests/usability_test_protocol.md`, `tests/guide_review_protocol.md`) се попълват след реално наблюдение – в тях няма измислени резултати.
