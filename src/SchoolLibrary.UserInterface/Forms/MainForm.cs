@@ -1,3 +1,4 @@
+using System.Reflection;
 using SchoolLibrary.Infrastructure;
 using SchoolLibrary.UserInterface.Views;
 
@@ -14,7 +15,7 @@ public class MainForm : Form
 
     public MainForm(LibraryApp app)
     {
-        Text = "Училищна библиотека";
+        Text = $"Училищна библиотека {AppVersion}";
         MinimumSize = new Size(1000, 640);
         StartPosition = FormStartPosition.CenterScreen;
 
@@ -71,6 +72,10 @@ public class MainForm : Form
         view.Dock = DockStyle.Fill;
         _content.Controls.Add(view);
     }
+
+    /// <summary>Версията от Directory.Build.props, напр. „1.0.0-rc1“ (без хеша на commit-а).</summary>
+    private static string AppVersion =>
+        typeof(MainForm).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? string.Empty;
 
     private static Control Placeholder(string title, string description) => new Label
     {
