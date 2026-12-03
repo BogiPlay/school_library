@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - name: Restore
         run: dotnet restore SchoolLibrary.sln
@@ -58,9 +58,14 @@ jobs:
             }
           }
 
-      # Готова за пускане програма (Windows x64, изисква .NET 8 Desktop Runtime).
+      # Готова за пускане програма: един файл SchoolLibrary.exe за Windows x64,
+      # който съдържа и .NET – на компютъра на библиотеката не се инсталира нищо.
       - name: Publish application
-        run: dotnet publish src/SchoolLibrary.UserInterface/SchoolLibrary.UserInterface.csproj --configuration Release --runtime win-x64 --self-contained false --output publish
+        run: >-
+          dotnet publish src/SchoolLibrary.UserInterface/SchoolLibrary.UserInterface.csproj
+          --configuration Release --runtime win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          --output publish
 
       - name: Upload application
         uses: actions/upload-artifact@v4

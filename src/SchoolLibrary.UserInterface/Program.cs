@@ -9,8 +9,12 @@ internal static class Program
 {
     private const string AppTitle = "Училищна библиотека";
 
+    /// <param name="args">
+    /// <c>--demo</c> – работи с демонстрационните данни (отделна папка, реалните данни не се пипат);
+    /// <c>--demo --reset</c> – зарежда наново демонстрационните данни преди старта.
+    /// </param>
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
 
@@ -19,7 +23,9 @@ internal static class Program
         System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         System.Windows.Forms.Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
 
-        var dataFilePath = LibraryApp.DefaultDataFilePath();
+        var demo = args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+        var resetDemo = demo && args.Contains("--reset", StringComparer.OrdinalIgnoreCase);
+        var dataFilePath = demo ? DemoData.DefaultDemoFilePath() : LibraryApp.DefaultDataFilePath();
 
         // Само един прозорец върху едни и същи данни (DEF-01).
         DataFileLock fileLock;
@@ -33,6 +39,11 @@ internal static class Program
             return;
         }
 
+        if (resetDemo)
+        {
+            DemoData.Reset(dataFilePath);
+        }
+
         var store = new JsonDataStore(dataFilePath);
         if (!TryLoadData(store))
         {
@@ -40,10 +51,15 @@ internal static class Program
             return;
         }
 
+        if (demo && store.Data.Books.Count == 0)
+        {
+            DemoData.Seed(store, DateOnly.FromDateTime(DateTime.Now));
+        }
+
         using var app = LibraryApp.Create(store, fileLock: fileLock);
 
         // TODO PB-13: първо LoginForm, след успешен вход – MainForm.
-        System.Windows.Forms.Application.Run(new MainForm(app));
+        System.Windows.Forms.Application.Run(new MainForm(app, demo));
     }
 
     /// <summary>

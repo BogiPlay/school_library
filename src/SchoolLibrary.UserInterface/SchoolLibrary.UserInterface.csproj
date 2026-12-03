@@ -2,13 +2,18 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- Позволява компилиране и на не-Windows машина (напр. CI); стартиране – само под Windows -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>SchoolLibrary.UserInterface</RootNamespace>
     <AssemblyName>SchoolLibrary</AssemblyName>
   </PropertyGroup>
+
+  <!-- Преки пътища за демонстрацията – копират се до SchoolLibrary.exe. -->
+  <ItemGroup>
+    <None Include="Demo\*.cmd" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SchoolLibrary.Application\SchoolLibrary.Application.csproj" />

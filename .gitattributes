@@ -1,3 +1,4 @@
 * text=auto
 *.sln text eol=crlf
 *.cs text diff=csharp
+*.cmd text eol=crlf
